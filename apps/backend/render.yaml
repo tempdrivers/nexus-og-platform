@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nexus-og-api
+    runtime: node
+    plan: free
+    rootDir: apps/backend
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npx prisma db push && npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://nexus-og-web.pages.dev,https://nexus-og-admin.pages.dev
+      - key: PUBLIC_API_URL
+        value: https://nexus-og-api.onrender.com
+      - key: PUBLIC_WEB_URL
+        value: https://nexus-og-web.pages.dev

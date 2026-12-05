@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CosmeticType {
+  OUTFIT
+  BACK_BLING
+  PICKAXE
+  GLIDER
+  EMOTE
+  WRAP
+  CONTRAIL
+}
+
+enum Rarity {
+  COMMON
+  UNCOMMON
+  RARE
+  EPIC
+  LEGENDARY
+  ICON_SERIES
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  displayName  String
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  profile      Profile?
+  stats        PlayerStats?
+  friendsA     Friendship[] @relation("friendsA")
+  friendsB     Friendship[] @relation("friendsB")
+  partyMembers PartyMember[]
+  ownedItems   InventoryItem[]
+}
+
+model Profile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio           String   @default("")
+  region        String   @default("auto")
+  favoriteSkin  String?
+  banner        String   @default("nexus-default")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CosmeticItem {
+  id          String       @id
+  name        String
+  type        CosmeticType
+  rarity      Rarity
+  setName     String?
+  image       String
+  description String       @default("")
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  inventory   InventoryItem[]
+  shopEntries ShopEntry[]
+}
+
+model InventoryItem {
+  id        String       @id @default(cuid())
+  userId    String
+  itemId    String
+  source    String       @default("admin_grant")
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      CosmeticItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+}
+
+model ShopEntry {
+  id        String       @id @default(cuid())
+  itemId    String
+  section   String       @default("featured")
+  price     Int          @default(0)
+  active    Boolean      @default(true)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  item      CosmeticItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+model PlayerStats {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wins      Int      @default(0)
+  matches   Int      @default(0)
+  kills     Int      @default(0)
+  points    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  status    String   @default("accepted")
+  createdAt DateTime @default(now())
+  userA     User     @relation("friendsA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB     User     @relation("friendsB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+}
+
+model Party {
+  id        String        @id @default(cuid())
+  code      String        @unique
+  ownerId   String
+  isPublic  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+  members   PartyMember[]
+}
+
+model PartyMember {
+  id        String   @id @default(cuid())
+  partyId   String
+  userId    String
+  role      String   @default("member")
+  joinedAt  DateTime @default(now())
+  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partyId, userId])
+}
+
+model NewsPost {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  tag       String   @default("PLATFORM")
+  image     String?
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ServerStatus {
+  id      String @id @default(cuid())
+  service String @unique
+  status  String @default("unknown")
+  detail  String @default("")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  detail    String
+  createdAt DateTime @default(now())
+}

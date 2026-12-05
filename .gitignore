@@ -1,0 +1,17 @@
+node_modules/
+dist/
+target/
+.env
+*.log
+.DS_Store
+Thumbs.db
+apps/launcher/src-tauri/target/
+apps/backend/dist/
+nexus-og/apps/backend/node_modules/
+
+.env.local
+.neon
+apps/backend/.env
+apps/backend/.env.local
+apps/backend/.neon
+apps/launcher/src-tauri/gen/
